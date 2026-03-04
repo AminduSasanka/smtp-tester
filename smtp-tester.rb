@@ -15,6 +15,27 @@ Subject: Hello world!
 This is a test e-mail message.
 END
 
-Net::SMTP.start(smtp_server_host, port, address, username, password, auth) do |smtp|
-  smtp.send_message(message, 'from@example.com', 'to@example.com')
+begin
+  smtp = Net::SMTP.new(address, port)
+  smtp.enable_starttls
+  smtp.read_timeout = 60
+  smtp.open_timeout = 10
+
+  smtp.start(smtp_server_host, username, password, auth) do |s|
+    s.send_message(message, 'from@example.com', 'to@example.com')
+  end
+
+  puts "SUCCESS: Email sent successfully!"
+
+rescue Net::SMTPAuthenticationError => e
+  puts "AUTHENTICATION ERROR: #{e.message}"
+
+rescue Net::SMTPServerBusy => e
+  puts "SERVER BUSY ERROR: #{e.message}"
+
+rescue Net::ReadTimeout => e
+  puts "TIMEOUT ERROR: #{e.message}"
+
+rescue => e
+  puts "OTHER ERROR: #{e.class} - #{e.message}"
 end
